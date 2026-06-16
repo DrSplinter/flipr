@@ -29,6 +29,27 @@ fn test_cpu_tuple_then_function() {
 }
 
 #[test]
+fn test_cpu_num_sub_function() {
+    use flipr::function::num::sub;
+    use flipr::function::{CpuFunction, Function, FunctionTuple, n0, n1};
+
+    let f = (n0(), n1()).tuple().then(sub());
+    let compiled = f.compile();
+    let result = compiled((69i32, 27i32));
+    assert_eq!(result, 42i32);
+}
+
+#[test]
+fn test_cpu_real_sin_function() {
+    use flipr::function::CpuFunction;
+    use flipr::function::real::sin;
+
+    let compiled = sin::<f64>().compile();
+    let result = compiled(std::f64::consts::FRAC_PI_2);
+    assert!((result - 1.0).abs() < 1e-12);
+}
+
+#[test]
 fn test_cpu_switch_function() {
     use flipr::function::{CpuFunction, Function, FunctionTuple, alt2_0, alt2_1, constant, id};
 

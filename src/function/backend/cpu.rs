@@ -194,3 +194,57 @@ where
         left + right
     }
 }
+
+impl<A, B, C> CpuFunction for crate::function::Sub<A, B, C>
+where
+    A: std::ops::Sub<B, Output = C>,
+{
+    fn apply(&self, input: Self::Input) -> Self::Output {
+        let (left, right) = input;
+        left - right
+    }
+}
+
+impl<A, B, C> CpuFunction for crate::function::Mul<A, B, C>
+where
+    A: std::ops::Mul<B, Output = C>,
+{
+    fn apply(&self, input: Self::Input) -> Self::Output {
+        let (left, right) = input;
+        left * right
+    }
+}
+
+impl<A, B, C> CpuFunction for crate::function::Div<A, B, C>
+where
+    A: std::ops::Div<B, Output = C>,
+{
+    fn apply(&self, input: Self::Input) -> Self::Output {
+        let (left, right) = input;
+        left / right
+    }
+}
+
+impl<A, B> CpuFunction for crate::function::Neg<A, B>
+where
+    A: std::ops::Neg<Output = B>,
+{
+    fn apply(&self, input: Self::Input) -> Self::Output {
+        -input
+    }
+}
+
+macro_rules! impl_cpu_trig_function {
+    ($function:ident, $method:ident, $type:ty) => {
+        impl CpuFunction for crate::function::$function<$type> {
+            fn apply(&self, input: Self::Input) -> Self::Output {
+                input.$method()
+            }
+        }
+    };
+}
+
+impl_cpu_trig_function!(Sin, sin, f32);
+impl_cpu_trig_function!(Sin, sin, f64);
+impl_cpu_trig_function!(Cos, cos, f32);
+impl_cpu_trig_function!(Cos, cos, f64);
