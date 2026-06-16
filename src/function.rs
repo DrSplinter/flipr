@@ -1,7 +1,7 @@
 pub mod backend;
 pub use backend::*;
 
-mod core;
+pub mod core;
 pub use core::*;
 
 pub mod num;

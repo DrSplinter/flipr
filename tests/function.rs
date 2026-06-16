@@ -62,3 +62,56 @@ fn test_cpu_switch_function() {
     assert_eq!(left(69i32), 69i32);
     assert_eq!(right(true), 42i32);
 }
+
+fn wgpu_context() -> Option<flipr::function::WgpuContext> {
+    flipr::function::WgpuContext::new().ok()
+}
+
+#[test]
+fn test_wgpu_function_compile_and_call() {
+    use flipr::function::{Function, WgpuFunction, constant, id};
+
+    let Some(mut context) = wgpu_context() else {
+        return;
+    };
+    let f = id::<i32>().then(constant(69i32));
+    let compiled = f.compile(&mut context, "always_69");
+    let result: i32 = compiled.call(&context, 42i32).unwrap();
+
+    assert_eq!(compiled.name(), "always_69");
+    assert_eq!(compiled.input_type(), "i32");
+    assert_eq!(compiled.output_type(), "i32");
+    assert_eq!(compiled.entry_point(), "flipr_entry");
+    assert_eq!(result, 69i32);
+}
+
+#[test]
+fn test_wgpu_tuple_arithmetic_compile_and_call() {
+    use flipr::function::{WgpuFunction, add};
+
+    let Some(mut context) = wgpu_context() else {
+        return;
+    };
+    let compiled = add::<i32, i32, i32>().compile(&mut context, "add_pair");
+    let result: i32 = compiled.call(&context, (27i32, 42i32)).unwrap();
+
+    assert_eq!(compiled.input_type(), "Tuple2_i32_i32");
+    assert_eq!(compiled.output_type(), "i32");
+    assert_eq!(result, 69i32);
+}
+
+#[test]
+fn test_wgpu_switch_function_compile_and_call() {
+    use flipr::function::{Function, FunctionTuple, WgpuFunction, alt2_0, constant, id};
+
+    let Some(mut context) = wgpu_context() else {
+        return;
+    };
+    let f = alt2_0().then((id(), constant::<bool, _>(42i32)).switch());
+    let compiled = f.compile(&mut context, "switch_left");
+    let result: i32 = compiled.call(&context, 69i32).unwrap();
+
+    assert_eq!(compiled.input_type(), "i32");
+    assert_eq!(compiled.output_type(), "i32");
+    assert_eq!(result, 69i32);
+}
