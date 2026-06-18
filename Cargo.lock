@@ -161,8 +161,18 @@ checksum = "877a4ace8713b0bcf2a4e7eec82529c029f1d0619886d18145fea96c3ffe5c0f"
 name = "flipr"
 version = "0.1.0"
 dependencies = [
+ "flipr-macros",
  "pollster",
  "wgpu",
+]
+
+[[package]]
+name = "flipr-macros"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
 ]
 
 [[package]]
