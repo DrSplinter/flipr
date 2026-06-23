@@ -1,3 +1,5 @@
+mod attribute;
+
 use std::collections::HashMap;
 
 use proc_macro::TokenStream;
@@ -5,8 +7,8 @@ use proc_macro2::TokenStream as TokenStream2;
 use quote::{format_ident, quote};
 use syn::spanned::Spanned;
 use syn::{
-    BinOp, Expr, ExprClosure, ExprMethodCall, Pat, PatIdent, PatType, Type, TypeTuple, UnOp,
-    parse_macro_input,
+    BinOp, Expr, ExprClosure, ExprMethodCall, ItemFn, Pat, PatIdent, PatType, Type, TypeTuple,
+    UnOp, parse_macro_input,
 };
 
 const MAX_TUPLE_ARITY: usize = 8;
@@ -20,6 +22,30 @@ pub fn function(input: TokenStream) -> TokenStream {
     let closure = parse_macro_input!(input as ExprClosure);
 
     match expand_function(closure) {
+        Ok(output) => output.into(),
+        Err(error) => error.into_compile_error().into(),
+    }
+}
+
+#[proc_macro_attribute]
+/// Converts a Rust function item into a constructor for a
+/// `flipr::function::Function` value.
+///
+/// The annotated function's name is preserved as a zero-argument function.
+/// Its parameters and expression body are lowered the same way as `function!`.
+pub fn lazy_function(args: TokenStream, input: TokenStream) -> TokenStream {
+    if !args.is_empty() {
+        return syn::Error::new(
+            proc_macro2::Span::call_site(),
+            "lazy_function does not accept arguments",
+        )
+        .into_compile_error()
+        .into();
+    }
+
+    let item = parse_macro_input!(input as ItemFn);
+
+    match attribute::expand_lazy_function(item) {
         Ok(output) => output.into(),
         Err(error) => error.into_compile_error().into(),
     }
@@ -42,7 +68,7 @@ struct Lowered {
     output_type: Option<TokenStream2>,
 }
 
-fn expand_function(closure: ExprClosure) -> syn::Result<TokenStream2> {
+pub(crate) fn expand_function(closure: ExprClosure) -> syn::Result<TokenStream2> {
     let context = Context::new(&closure)?;
     lower_expr(&closure.body, &context)
 }
@@ -185,7 +211,7 @@ fn typed_parameter(pat: &Pat) -> syn::Result<(&Pat, &Type)> {
     }
 }
 
-fn input_type(parameters: &[(&Pat, &Type)]) -> TokenStream2 {
+pub(crate) fn input_type(parameters: &[(&Pat, &Type)]) -> TokenStream2 {
     match parameters {
         [] => quote! { () },
         [(_, ty)] => quote! { #ty },

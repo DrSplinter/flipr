@@ -127,6 +127,40 @@ fn test_cpu_macro_method_function() {
     assert!((result - 1.0).abs() < 1e-12);
 }
 
+#[flipr::lazy_function]
+fn add_attribute(left: i32, right: i32) -> i32 {
+    left + right
+}
+
+#[test]
+fn test_cpu_attribute_macro_function() {
+    use flipr::function::CpuFunction;
+
+    let compiled = add_attribute().compile();
+    let result = compiled((27i32, 42i32));
+
+    assert_eq!(result, 69i32);
+}
+
+mod nested_attribute_macro {
+    use flipr::function::lazy_function;
+
+    #[lazy_function]
+    fn square_plus_one(value: i32) -> i32 {
+        value * value + 1
+    }
+
+    #[test]
+    fn test_cpu_attribute_macro_from_function_module() {
+        use flipr::function::CpuFunction;
+
+        let compiled = square_plus_one().compile();
+        let result = compiled(8i32);
+
+        assert_eq!(result, 65i32);
+    }
+}
+
 #[test]
 fn test_cpu_switch_function() {
     use flipr::function::{CpuFunction, Function, FunctionTuple, alt2_0, alt2_1, constant, id};
